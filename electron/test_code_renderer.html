@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Code Renderer Test</title>
+  
+  <!-- Highlight.js for syntax highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/default.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/java.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+  
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+    }
+    
+    .test-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    h1 {
+      color: #fff;
+      border-bottom: 2px solid #3e3e42;
+      padding-bottom: 10px;
+    }
+    
+    .test-section {
+      margin: 30px 0;
+      padding: 20px;
+      background: #252526;
+      border-radius: 8px;
+      border: 1px solid #3e3e42;
+    }
+    
+    .test-section h2 {
+      color: #569cd6;
+      margin-top: 0;
+    }
+    
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      background: #2d2d30;
+      color: #d4d4d4;
+      border: 1px solid #3e3e42;
+      border-radius: 4px;
+      padding: 15px;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+      resize: vertical;
+    }
+    
+    button {
+      background: #0e639c;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 10px 5px;
+    }
+    
+    button:hover {
+      background: #1177bb;
+    }
+    
+    /* VS Code Dark+ base styling */
+    .hljs {
+      background: #1e1e1e !important;
+      color: #d4d4d4 !important;
+      padding: 16px !important;
+      border-radius: 0;
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    /* VS Code Dark+ - Keywords */
+    .hljs-keyword,
+    .hljs-selector-tag {
+      color: #569cd6 !important;
+    }
+    
+    /* VS Code Dark+ - Comments */
+    .hljs-comment,
+    .hljs-quote {
+      color: #6a9955 !important;
+      font-style: italic;
+    }
+    
+    /* VS Code Dark+ - Strings */
+    .hljs-string,
+    .hljs-char.escape_,
+    .hljs-template-string {
+      color: #ce9178 !important;
+    }
+    
+    /* VS Code Dark+ - Numbers */
+    .hljs-number,
+    .hljs-literal {
+      color: #b5cea8 !important;
+    }
+    
+    /* VS Code Dark+ - Function names */
+    .hljs-title.function_,
+    .hljs-title.function_.invoke__,
+    .hljs-title {
+      color: #dcdcaa !important;
+    }
+    
+    /* VS Code Dark+ - Class names */
+    .hljs-title.class_,
+    .hljs-title.class_.inherited__,
+    .hljs-type {
+      color: #4ec9b0 !important;
+    }
+    
+    /* VS Code Dark+ - Variables and parameters */
+    .hljs-variable,
+    .hljs-template-variable,
+    .hljs-params {
+      color: #9cdcfe !important;
+    }
+    
+    /* VS Code Dark+ - Built-in functions and types */
+    .hljs-built_in,
+    .hljs-builtin-name {
+      color: #4ec9b0 !important;
+    }
+    
+    /* VS Code Dark+ - Attributes and properties */
+    .hljs-attribute,
+    .hljs-attr {
+      color: #9cdcfe !important;
+    }
+    
+    /* VS Code Dark+ - Operators and punctuation */
+    .hljs-operator,
+    .hljs-punctuation {
+      color: #d4d4d4 !important;
+    }
+    
+    /* Code Block Container Styling */
+    .code-block-container {
+      background: #2d2d30;
+      border-radius: 8px;
+      margin: 20px 0;
+      overflow: hidden;
+      border: 1px solid #3e3e42;
+    }
+    
+    .code-header {
+      background: #252526;
+      padding: 10px 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #3e3e42;
+    }
+    
+    .language-label {
+      font-size: 12px;
+      color: #858585;
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+    
+    .copy-btn {
+      background: transparent;
+      border: 1px solid #3e3e42;
+      color: #858585;
+      padding: 6px 12px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      cursor: pointer;
+    }
+    
+    .copy-btn:hover {
+      background: #3e3e42;
+      color: #fff;
+    }
+    
+    .code-content {
+      margin: 0;
+      padding: 16px;
+      overflow-x: auto;
+      background: #1e1e1e;
+    }
+    
+    .code-content code {
+      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    /* Text Content Styling */
+    .text-content {
+      background: #252526;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+      border-left: 4px solid #0e639c;
+      color: #d4d4d4;
+    }
+    
+    .text-content h1,
+    .text-content h2,
+    .text-content h3 {
+      color: #fff;
+      margin: 15px 0 10px 0;
+    }
+    
+    .text-content p {
+      margin: 10px 0;
+      color: #d4d4d4;
+    }
+    
+    .text-content code {
+      background: #1e1e1e;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Consolas', monospace;
+      font-size: 13px;
+      color: #ce9178;
+    }
+    
+    #output-container {
+      min-height: 200px;
+      background: #1e1e1e;
+      padding: 20px;
+      border-radius: 8px;
+      border: 1px solid #3e3e42;
+    }
+    
+    .debug-info {
+      background: #2d2d30;
+      padding: 15px;
+      border-radius: 4px;
+      margin: 10px 0;
+      font-size: 12px;
+      color: #858585;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="test-container">
+    <h1>🔍 Code Renderer Test - VS Code Dark+ Theme</h1>
+    
+    <div class="test-section">
+      <h2>Test Input</h2>
+      <textarea id="test-input" placeholder="Paste ChatGPT output with code blocks here...">Certainly! Here's a clean Python solution:
+
+```python
+from typing import List, Tuple
+
+class TwoSumSolver:
+    @staticmethod
+    def two_sum(nums: List[int], target: int) -> Tuple[int, int]:
+        """
+        Find two numbers that add up to target.
+        
+        Time Complexity: O(n)
+        Space Complexity: O(n)
+        """
+        # Use hash map for O(1) lookups
+        num_map = {}
+        
+        for i, num in enumerate(nums):
+            complement = target - num
+            if complement in num_map:
+                return (num_map[complement], i)
+            num_map[num] = i
+        
+        raise ValueError("No solution found")
+
+# Example usage
+if __name__ == "__main__":
+    solver = TwoSumSolver()
+    result = solver.two_sum([2, 7, 11, 15], 9)
+    print(f"Indices: {result}")  # Output: (0, 1)
+```
+
+### Key Points:
+- Uses hash map for O(1) lookups
+- Single pass through array
+- Handles edge cases
+
+Here's the JavaScript version:
+
+```javascript
+class TwoSumSolver {
+    static twoSum(nums, target) {
+        const numMap = new Map();
+        
+        for (let i = 0; i < nums.length; i++) {
+            const complement = target - nums[i];
+            if (numMap.has(complement)) {
+                return [numMap.get(complement), i];
+            }
+            numMap.set(nums[i], i);
+        }
+        
+        throw new Error("No solution found");
+    }
+}
+```</textarea>
+      <button onclick="testRenderer()">Test Renderer</button>
+      <button onclick="loadSample()">Load Sample</button>
+      <button onclick="clearOutput()">Clear</button>
+    </div>
+    
+    <div class="test-section">
+      <h2>Debug Info</h2>
+      <div id="debug-info" class="debug-info">Click "Test Renderer" to see debug information...</div>
+    </div>
+    
+    <div class="test-section">
+      <h2>Rendered Output</h2>
+      <div id="output-container"></div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================
+    // CODE EXTRACTION & SYNTAX HIGHLIGHTING
+    // ============================================
+    
+    class CodeExtractor {
+      static extractCodeBlocks(text) {
+        const codeBlocks = [];
+        const regex = /```(\w+)?\n([\s\S]*?)```/g;
+        let match;
+        
+        while ((match = regex.exec(text)) !== null) {
+          codeBlocks.push({
+            language: match[1] || 'plaintext',
+            code: match[2].trim(),
+            startIndex: match.index,
+            endIndex: match.index + match[0].length,
+            fullMatch: match[0]
+          });
+        }
+        
+        return codeBlocks;
+      }
+      
+      static parseMarkdownWithCode(text) {
+        const parts = [];
+        let lastIndex = 0;
+        const regex = /```(\w+)?\n([\s\S]*?)```/g;
+        let match;
+        
+        while ((match = regex.exec(text)) !== null) {
+          if (match.index > lastIndex) {
+            parts.push({
+              type: 'text',
+              content: text.substring(lastIndex, match.index)
+            });
+          }
+          
+          parts.push({
+            type: 'code',
+            language: match[1] || 'plaintext',
+            content: match[2].trim()
+          });
+          
+          lastIndex = match.index + match[0].length;
+        }
+        
+        if (lastIndex < text.length) {
+          parts.push({
+            type: 'text',
+            content: text.substring(lastIndex)
+          });
+        }
+        
+        return parts;
+      }
+    }
+    
+    class SyntaxHighlighter {
+      highlightWithHighlightJs(code, language) {
+        if (typeof hljs === 'undefined') {
+          console.warn('Highlight.js not loaded');
+          return this.escapeHtml(code);
+        }
+        
+        try {
+          const result = hljs.highlight(code, { language: language || 'plaintext' });
+          return result.value;
+        } catch (e) {
+          try {
+            const autoResult = hljs.highlightAuto(code);
+            return autoResult.value;
+          } catch (e2) {
+            console.warn('Highlight.js failed, using plain text:', e2);
+            return this.escapeHtml(code);
+          }
+        }
+      }
+      
+      highlight(code, language = 'plaintext') {
+        return this.highlightWithHighlightJs(code, language);
+      }
+      
+      escapeHtml(text) {
+        const map = {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#039;'
+        };
+        return text.replace(/[&<>"']/g, m => map[m]);
+      }
+      
+      createCodeBlock(code, language = 'plaintext') {
+        const highlightedCode = this.highlight(code, language);
+        const lang = language || 'plaintext';
+        
+        return `
+          <div class="code-block-container">
+            <div class="code-header">
+              <span class="language-label">${lang}</span>
+              <button class="copy-btn" onclick="copyCodeToClipboard(this)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                </svg>
+                Copy
+              </button>
+            </div>
+            <pre class="code-content"><code class="hljs language-${lang}">${highlightedCode}</code></pre>
+          </div>
+        `;
+      }
+    }
+    
+    class ChatGPTRenderer {
+      constructor(containerId, library = 'highlight') {
+        this.containerId = containerId;
+        this.highlighter = new SyntaxHighlighter();
+      }
+      
+      render(text) {
+        const container = document.getElementById(this.containerId);
+        if (!container) {
+          console.error(`Container ${this.containerId} not found`);
+          return;
+        }
+        
+        const parts = CodeExtractor.parseMarkdownWithCode(text);
+        let html = '';
+        
+        parts.forEach(part => {
+          if (part.type === 'code') {
+            html += this.highlighter.createCodeBlock(part.content, part.language);
+          } else if (part.content.trim()) {
+            const textHtml = this.convertBasicMarkdown(part.content);
+            html += `<div class="text-content">${textHtml}</div>`;
+          }
+        });
+        
+        if (parts.length === 0 || (parts.length === 1 && parts[0].type === 'text' && !parts[0].content.trim())) {
+          const codePatterns = [
+            /def\s+\w+\s*\(/g,
+            /function\s+\w+\s*\(/g,
+            /class\s+\w+/g,
+            /import\s+\w+/g
+          ];
+          
+          const hasCodePatterns = codePatterns.some(pattern => {
+            pattern.lastIndex = 0;
+            return pattern.test(text);
+          });
+          
+          if (hasCodePatterns || text.split('\n').length > 5) {
+            html = this.highlighter.createCodeBlock(text, 'python');
+          } else {
+            html = `<div class="text-content">${this.convertBasicMarkdown(text)}</div>`;
+          }
+        }
+        
+        container.innerHTML = html;
+      }
+      
+      convertBasicMarkdown(text) {
+        return text
+          .replace(/### (.*?)$/gm, '<h3>$1</h3>')
+          .replace(/## (.*?)$/gm, '<h2>$1</h2>')
+          .replace(/# (.*?)$/gm, '<h1>$1</h1>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.*?)\*/g, '<em>$1</em>')
+          .replace(/`(.*?)`/g, '<code>$1</code>')
+          .replace(/^\d+\.\s+(.*?)$/gm, '<li>$1</li>')
+          .replace(/^-\s+(.*?)$/gm, '<li>$1</li>')
+          .replace(/\n\n/g, '</p><p>')
+          .replace(/^(?!<h|<li|<p)(.+)$/gm, '<p>$1</p>');
+      }
+    }
+    
+    function copyCodeToClipboard(button) {
+      const codeBlock = button.closest('.code-block-container').querySelector('code');
+      if (!codeBlock) return;
+      
+      const code = codeBlock.textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        const originalHTML = button.innerHTML;
+        button.innerHTML = `
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Copied!
+        `;
+        
+        setTimeout(() => {
+          button.innerHTML = originalHTML;
+        }, 2000);
+      }).catch(err => {
+        console.error('Failed to copy code:', err);
+      });
+    }
+    
+    let renderer = null;
+    
+    function testRenderer() {
+      const input = document.getElementById('test-input').value;
+      const output = document.getElementById('output-container');
+      const debug = document.getElementById('debug-info');
+      
+      if (!input.trim()) {
+        output.innerHTML = '<div class="text-content"><p>Please enter some text with code blocks.</p></div>';
+        return;
+      }
+      
+      // Debug information
+      const codeBlocks = CodeExtractor.extractCodeBlocks(input);
+      const parts = CodeExtractor.parseMarkdownWithCode(input);
+      
+      let debugInfo = `📊 Debug Information:\n\n`;
+      debugInfo += `Input length: ${input.length} characters\n`;
+      debugInfo += `Code blocks found: ${codeBlocks.length}\n`;
+      debugInfo += `Parts parsed: ${parts.length}\n\n`;
+      
+      if (codeBlocks.length > 0) {
+        debugInfo += `Code Blocks:\n`;
+        codeBlocks.forEach((block, i) => {
+          debugInfo += `  ${i + 1}. Language: ${block.language}, Code length: ${block.code.length} chars\n`;
+        });
+      }
+      
+      debugInfo += `\nParts Breakdown:\n`;
+      parts.forEach((part, i) => {
+        debugInfo += `  ${i + 1}. Type: ${part.type}`;
+        if (part.type === 'code') {
+          debugInfo += `, Language: ${part.language}, Length: ${part.content.length}`;
+        } else {
+          debugInfo += `, Length: ${part.content.length}`;
+        }
+        debugInfo += `\n`;
+      });
+      
+      debug.textContent = debugInfo;
+      
+      // Render
+      if (!renderer) {
+        renderer = new ChatGPTRenderer('output-container', 'highlight');
+      }
+      
+      renderer.render(input);
+      
+      console.log('Code blocks extracted:', codeBlocks);
+      console.log('Parts parsed:', parts);
+    }
+    
+    function loadSample() {
+      const sample = `Here's a Python solution:
+
+\`\`\`python
+def fibonacci(n):
+    """Calculate nth Fibonacci number"""
+    if n <= 1:
+        return n
+    a, b = 0, 1
+    for _ in range(2, n + 1):
+        a, b = b, a + b
+    return b
+\`\`\`
+
+And a JavaScript version:
+
+\`\`\`javascript
+function fibonacci(n) {
+    if (n <= 1) return n;
+    let a = 0, b = 1;
+    for (let i = 2; i <= n; i++) {
+        [a, b] = [b, a + b];
+    }
+    return b;
+}
+\`\`\``;
+      
+      document.getElementById('test-input').value = sample;
+    }
+    
+    function clearOutput() {
+      document.getElementById('output-container').innerHTML = '';
+      document.getElementById('debug-info').textContent = 'Output cleared.';
+    }
+    
+    // Auto-test on load
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        testRenderer();
+      }, 500);
+    });
+  </script>
+</body>
+</html>
+

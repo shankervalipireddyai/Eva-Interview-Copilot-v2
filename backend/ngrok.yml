@@ -1,0 +1,14 @@
+version: "2"
+authtoken: 35cRqmmxRsKnh2VhuGgS1BtD0N5_57G1d6oNqXuJJUKuE1btb
+
+# Configure tunnels to bypass browser warning page for API requests
+tunnels:
+  backend:
+    proto: http
+    addr: 8000
+    # Add request headers to bypass browser warning for API clients
+    request_header:
+      add:
+        - "ngrok-skip-browser-warning: true"
+    # Allow inspection for debugging (can disable in production)
+    inspect: false
